@@ -34,11 +34,11 @@ fn main() -> Result<(), Box<dyn Error>> {
     for (number, _) in top_three(popularity.clone()) {
         answer1 *= number
     }
-    println!("{}", answer1);
+    println!("Part 1: {}", answer1);
     let mut answer2: i32 = 1;
     for (number, _) in bot_three(popularity.clone()) {
         answer2 *= number
     }
-    println!("{}", answer2);
+    println!("Part 2: {}", answer2);
     Ok(())
 }
