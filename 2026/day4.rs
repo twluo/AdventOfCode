@@ -38,17 +38,12 @@ fn get_cost_no_mut_helper(
 }
 
 fn get_cost_no_mut(input: &[u8]) -> i32 {
-    for cost in 1..input.len() {
-        for token_pos in 0..cost {
-            if !get_cost_no_mut_helper(input, token_pos, cost, input.len(), '?') {
-                break;
-            }
-            if token_pos == cost - 1 {
-                return cost as i32;
-            }
-        }
-    }
-    return input.len() as i32;
+    (1..input.len())
+        .find(|&cost| {
+            (0..cost)
+                .all(|token_pos| get_cost_no_mut_helper(input, token_pos, cost, input.len(), '?'))
+        })
+        .unwrap_or(input.len()) as i32
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
