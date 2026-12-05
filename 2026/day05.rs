@@ -1,4 +1,4 @@
-use std::{collections::HashSet, error::Error, fs};
+use std::{collections::HashSet, error::Error, fs, iter::repeat};
 type Instruction = (i32, i32, i32);
 const APPEND: i32 = 0;
 const MULT: i32 = 1;
@@ -108,6 +108,59 @@ fn traverse_2(current: i32, instructions: &[Instruction], found_numbers: &mut Ha
     }
 }
 
+fn solve_1(instructions: &[Instruction]) -> i32 {
+    (0..3)
+        .fold(
+            (HashSet::new(), HashSet::from([0])),
+            |(found, candidates), _| {
+                let next: HashSet<i32> = candidates
+                    .iter()
+                    .flat_map(|&curr| {
+                        instructions
+                            .iter()
+                            .map(move |&instruction| eval(curr, instruction))
+                    })
+                    .collect();
+                (
+                    found.into_iter().chain(next.iter().copied()).collect(),
+                    next,
+                )
+            },
+        )
+        .0
+        .iter()
+        .sum::<i32>()
+}
+
+fn solve_2(instructions: &[Instruction]) -> i32 {
+    let result = repeat(()).try_fold(
+        (HashSet::new(), HashSet::from([0])),
+        |(found, candidates), _| {
+            let next: HashSet<i32> = candidates
+                .iter()
+                .flat_map(|&curr| {
+                    instructions
+                        .iter()
+                        .map(move |&instruction| eval(curr, instruction))
+                })
+                .filter(|value| *value <= 9999 && !found.contains(value))
+                .collect();
+
+            if next.is_empty() {
+                Err(found)
+            } else {
+                let found = found.into_iter().chain(next.iter().copied()).collect();
+                Ok((found, next))
+            }
+        },
+    );
+
+    match result {
+        Err(found) => found.into_iter().sum(),
+        Ok(_) => 0,
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     let contents = fs::read_to_string("day05.txt")?;
 
@@ -119,5 +172,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let found_numbers_2: &mut HashSet<i32> = &mut HashSet::new();
     traverse_2(0, &instructions, found_numbers_2);
     println!("Part 2: {}", found_numbers_2.iter().sum::<i32>());
+
+    println!("Part 1: {}", solve_1(&instructions));
+    println!("Part 2: {}", solve_2(&instructions));
     Ok(())
 }
