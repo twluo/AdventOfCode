@@ -18,30 +18,22 @@ fn get_cost(input: &str) -> i32 {
     input.len() as i32
 }
 
-fn get_cost_no_mut_helper(
-    input: &[u8],
-    index: usize,
-    step: usize,
-    limit: usize,
-    seen: char,
-) -> bool {
-    if index >= limit {
-        return true;
-    }
-    if input[index] as char == '?' {
-        return get_cost_no_mut_helper(input, index + step, step, limit, seen);
-    }
-    if seen != '?' && seen != input[index] as char {
-        return false;
-    }
-    get_cost_no_mut_helper(input, index + step, step, limit, input[index] as char)
-}
-
 fn get_cost_no_mut(input: &[u8]) -> i32 {
     (1..input.len())
         .find(|&cost| {
-            (0..cost)
-                .all(|token_pos| get_cost_no_mut_helper(input, token_pos, cost, input.len(), '?'))
+            (0..cost).all(|token_pos| {
+                (token_pos..input.len())
+                    .step_by(cost)
+                    .filter(|&index| input[index] != b'?')
+                    .try_fold(b'?', |seen, index| {
+                        if seen == b'?' || seen == input[index] {
+                            Ok(input[index])
+                        } else {
+                            Err(())
+                        }
+                    })
+                    .is_ok()
+            })
         })
         .unwrap_or(input.len()) as i32
 }
