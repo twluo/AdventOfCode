@@ -1,0 +1,32 @@
+use std::{error::Error, fs};
+
+fn get_cost(input: &str) -> i32 {
+    for cost in 1..input.len() {
+        let mut token = vec!['?'; cost];
+        for (i, c) in input.chars().enumerate() {
+            let index = (i + 1) % cost;
+            if token[index] == '?' {
+                token[index] = c;
+            } else if c != '?' && token[index] != c {
+                break;
+            }
+            if i == input.len() - 1 {
+                return cost as i32;
+            }
+        }
+    }
+    input.len() as i32
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let contents = fs::read_to_string("day04.txt")?;
+
+    let inputs: Vec<&str> = contents.lines().map(|line| line.trim()).collect();
+
+    println!(
+        "Part 1:{}",
+        inputs.iter().map(|input| get_cost(input)).sum::<i32>()
+    );
+    println!("Part 2:{}", get_cost(&inputs.join("")));
+    Ok(())
+}
